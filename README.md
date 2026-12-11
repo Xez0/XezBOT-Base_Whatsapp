@@ -1,13 +1,12 @@
 # Base XezBOT (WhatsApp Bot)
 
-Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukungan **lengkap Rich UI (`XezRich`, `AIRich`, `ButtonV2`, `A2UI`, `FOA`, `Custom` 27 komponen & `Original` 49 komponen)**, multi-session, pairing code & QR, serta auto-loader command.
+Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukungan **Rich UI (`AIRich`, `ButtonV2`, `A2UI`, `FOA`, dan 49 `Original` GenAI Primitives)**, multi-session, pairing code & QR, serta auto-loader command.
 
 ## Fitur Utama
 - **Auto-Loader Command**: Tambah file `.js` di `src/commands/<kategori>/` dan command langsung terbaca tanpa edit handler.
-- **Full Rich UI Suite**:
-  - **27 Custom Xez Components** (`src/commands/Custom/`): `XezHeading`, `XezMarkdownText`, `XezCode`, `XezTable`, `XezLatex`, `XezProductCard`, `XezPost`, `XezReel`, `XezThinking`, `XezChainOfThought`, dll.
+- **Rich UI Suite (Native)**:
   - **49 Original GenAI/FOA Primitives** (`src/commands/Original/`): `GenAI*Primitive`, `GenAI*ViewModel`, `FOABloksPrimitive`, `FOATextPrimitive`.
-  - **Rich Helpers**: `listrich`, `listcustom`, `listoriginal`, `richdemo`, `heading`, `latex`, `code`, `thinking`, `thinking2`, `a2u`, `view-card`, `copyui`, `gaicep`, `label`, `foa-*`.
+  - **Rich Helpers**: `listrich`, `listoriginal`, `richdemo`, `heading`, `latex`, `code`, `thinking`, `thinking2`, `a2u`, `view-card`, `copyui`, `gaicep`, `label`, `foa-*`.
 - **Command Bawaan & Unik**:
   - **General**: `menu`, `ping`, `info`, `owner`, `on`, `off`, `del`
   - **Group**: `tagall`, `hidetag`, `kick`, `add`, `promote`, `demote`, `infogc`

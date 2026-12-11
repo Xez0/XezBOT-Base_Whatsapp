@@ -23,9 +23,7 @@ module.exports = {
 
         for (const [cat, list] of Object.entries(grouped).sort()) {
             lines.push(`*── [ ${cat} (${list.length}) ] ──*`);
-            if (cat === 'CUSTOM') {
-                lines.push(`• 27 komponen XezCustom UI — ketik \`${usedPrefix}listcustom\``);
-            } else if (cat === 'ORIGINAL') {
+            if (cat === 'ORIGINAL') {
                 lines.push(`• 49 komponen GenAI/FOA Native — ketik \`${usedPrefix}listoriginal\``);
             } else {
                 for (const cmd of list.sort((a, b) => a.name.localeCompare(b.name))) {

@@ -1,29 +1,24 @@
 'use strict';
 
-const { XezRich } = require('../../lib/XezRich');
+const { AIRich } = require('../../lib/MessageBuilder');
 
 module.exports = {
     name: 'richdemo',
     aliases: ['rich'],
-    description: 'Demo pesan Rich UI menggunakan XezRich builder',
-    async execute({ sock, msg, from, config, usedPrefix }) {
-        const rich = new XezRich(sock, { quoted: msg });
-        rich.addXezHeading(2, `${config.botName} • XezRich UI`);
-        rich.addXezText('Contoh komponen **XezRich** native WhatsApp (heading, markdown, code, table, divider, dan suggestion pill).');
-        rich.addXezDivider();
-        rich.addXezTable({
-            headers: ['Fitur', 'Status'],
-            rows: [
-                ['Auto-Loader', 'Aktif'],
-                ['XezRich UI', 'Aktif'],
-                ['ButtonV2', 'Aktif'],
-            ],
-        });
-        rich.addXezCode('javascript', `console.log('${config.botName} ready!');`);
-        rich.addXezSuggest([
-            { label: 'Lihat Menu', id: `${usedPrefix}menu` },
-            { label: 'List Komponen', id: `${usedPrefix}listrich` },
-        ]);
-        await rich.send(from);
+    description: 'Demo pesan Rich UI menggunakan AIRich (Native GenAI)',
+    async execute({ sock, msg, from, config }) {
+        await new AIRich(sock)
+            .addText(`## ${config.botName} • AIRich UI\nContoh komponen native WhatsApp (heading, markdown, divider, table, dan code).`)
+            .addDivider()
+            .addTable({
+                headers: ['Fitur', 'Status'],
+                rows: [
+                    ['Auto-Loader', 'Aktif'],
+                    ['AIRich UI', 'Aktif'],
+                    ['ButtonV2', 'Aktif'],
+                ],
+            })
+            .addCode('javascript', `console.log('${config.botName} ready!');`)
+            .send(from, { quoted: msg });
     }
 };
