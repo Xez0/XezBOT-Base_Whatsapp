@@ -24,7 +24,7 @@ module.exports = {
         for (const [cat, list] of Object.entries(grouped).sort()) {
             lines.push(`*── [ ${cat} (${list.length}) ] ──*`);
             if (cat === 'ORIGINAL') {
-                lines.push(`• 49 komponen GenAI/FOA Native — ketik \`${usedPrefix}listoriginal\``);
+                lines.push(`• ${list.length} komponen GenAI/FOA Native — ketik \`${usedPrefix}listoriginal\``);
             } else {
                 for (const cmd of list.sort((a, b) => a.name.localeCompare(b.name))) {
                     lines.push(`• \`${usedPrefix}${cmd.name}\` — ${cmd.description || '-'}`);
