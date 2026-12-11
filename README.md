@@ -4,14 +4,15 @@ Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukunga
 
 ## Fitur Utama
 - **Auto-Loader Command**: Tambah file `.js` di `src/commands/<kategori>/` dan command langsung terbaca tanpa edit handler.
-- **Rich UI Suite (Native)**:
-  - **49 Original GenAI/FOA Primitives** (`src/commands/Original/`): `GenAI*Primitive`, `GenAI*ViewModel`, `FOABloksPrimitive`, `FOATextPrimitive`.
-  - **Rich Helpers**: `listrich`, `listoriginal`, `richdemo`, `heading`, `latex`, `code`, `thinking`, `thinking2`, `a2u`, `view-card`, `copyui`, `gaicep`, `label`, `foa-*`.
+- **Rich UI Suite (Native + 1-File Template)**:
+  - **Template Praktis** ([`src/lib/richTemplate.js`](src/lib/richTemplate.js)): Satu file untuk memanggil semua jenis Rich UI (`sendRichText`, `sendRichTable`, `sendRichCode`, `sendRichButtons`, `sendRichList`, `createRich`, `sendA2UI`).
+  - **82 Original GenAI/FOA Primitives** (`src/commands/Original/`): `GenAI*Primitive`, `GenAI*ViewModel`, `FOA*`.
+  - **Rich Helpers**: `listrich`, `listoriginal`, `richdemo`, `heading`, `latex`, `code`, `thinking`, `thinking2`, `a2u`, `a2u-2`, `view-card`, `copyui`, `gaicep`, `label`, `foa-*`.
 - **Command Bawaan & Unik**:
-  - **General**: `menu`, `ping`, `info`, `owner`, `on`, `off`, `del`
+  - **General**: `menu`, `ping`, `info`, `owner`, `on`, `off`, `del`, `cancel`
   - **Group**: `tagall`, `hidetag`, `kick`, `add`, `promote`, `demote`, `infogc`
-  - **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`
-  - **Downloader**: `yts`, `mediafire`, `spotify`
+  - **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`, `lens`
+  - **Downloader**: `aio`, `yts`, `mediafire`, `spotify`
   - **Fun**: `gacha`
 - **Multi-Session & Private Mode**: Mendukung `--session=auth_session_2` dan `--private`.
 
