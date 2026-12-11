@@ -22,9 +22,15 @@ module.exports = {
         ];
 
         for (const [cat, list] of Object.entries(grouped).sort()) {
-            lines.push(`*── [ ${cat} ] ──*`);
-            for (const cmd of list.sort((a, b) => a.name.localeCompare(b.name))) {
-                lines.push(`• \`${usedPrefix}${cmd.name}\` — ${cmd.description || '-'}`);
+            lines.push(`*── [ ${cat} (${list.length}) ] ──*`);
+            if (cat === 'CUSTOM') {
+                lines.push(`• 27 komponen XezCustom UI — ketik \`${usedPrefix}listcustom\``);
+            } else if (cat === 'ORIGINAL') {
+                lines.push(`• 49 komponen GenAI/FOA Native — ketik \`${usedPrefix}listoriginal\``);
+            } else {
+                for (const cmd of list.sort((a, b) => a.name.localeCompare(b.name))) {
+                    lines.push(`• \`${usedPrefix}${cmd.name}\` — ${cmd.description || '-'}`);
+                }
             }
             lines.push('');
         }
@@ -36,8 +42,8 @@ module.exports = {
             btn.setBody(body);
             btn.setFooter(`${config.botName} • Powered by Baileys`);
             btn.addQuickReply('🏓 Ping', `${usedPrefix}ping`);
-            btn.addQuickReply('ℹ️ Info Bot', `${usedPrefix}info`);
             btn.addQuickReply('🎨 Rich Demo', `${usedPrefix}richdemo`);
+            btn.addQuickReply('🧩 List Rich UI', `${usedPrefix}listrich`);
             await btn.send(from);
         } catch {
             await sock.sendMessage(from, { text: body }, { quoted: msg });
