@@ -1,0 +1,151 @@
+'use strict';
+
+const {
+    default: makeWASocket,
+    useMultiFileAuthState,
+    DisconnectReason,
+    makeCacheableSignalKeyStore,
+    fetchLatestBaileysVersion,
+    Browsers,
+} = require('@whiskeysockets/baileys');
+const pino = require('pino');
+const readline = require('readline');
+const qrcode = require('qrcode-terminal');
+const config = require('../config');
+const { handleCommand, isOwner } = require('./commands/handler');
+const { saveLidMapping, getPnForLid } = require('./lib/lidCache');
+
+const args = process.argv.slice(2);
+const sessionArg = args.find(a => a.startsWith('--session='));
+const sessionDir = sessionArg ? sessionArg.split('=')[1] : (process.env.SESSION_DIR || 'auth_session');
+const privateMode = args.includes('--private');
+
+global.botEnabled = true;
+
+function getRealMessage(message) {
+    if (!message) return null;
+    const wrappers = [
+        'ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2',
+        'viewOnceMessageV2Extension', 'documentWithCaptionMessage',
+        'groupStatusMessageV2', 'groupStatusMessage', 'associatedChildMessage',
+        'deviceSentMessage', 'editedMessage', 'botForwardedMessage',
+    ];
+    for (const key of wrappers) {
+        if (message[key]?.message) return getRealMessage(message[key].message);
+    }
+    return message;
+}
+
+function extractText(realMsg) {
+    if (!realMsg) return '';
+    if (realMsg.conversation) return realMsg.conversation;
+    if (realMsg.extendedTextMessage?.text) return realMsg.extendedTextMessage.text;
+    if (realMsg.imageMessage?.caption) return realMsg.imageMessage.caption;
+    if (realMsg.videoMessage?.caption) return realMsg.videoMessage.caption;
+    if (realMsg.buttonsResponseMessage?.selectedButtonId) return realMsg.buttonsResponseMessage.selectedButtonId;
+    if (realMsg.listResponseMessage?.singleSelectReply?.selectedRowId) return realMsg.listResponseMessage.singleSelectReply.selectedRowId;
+    if (realMsg.templateButtonReplyMessage?.selectedId) return realMsg.templateButtonReplyMessage.selectedId;
+    const nfm = realMsg.interactiveResponseMessage?.nativeFlowResponseMessage;
+    if (nfm?.paramsJson) {
+        try {
+            const parsed = JSON.parse(nfm.paramsJson);
+            if (parsed.id) return parsed.id;
+        } catch {}
+    }
+    return '';
+}
+
+function ask(question) {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    return new Promise(resolve => rl.question(question, ans => { rl.close(); resolve(ans.trim()); }));
+}
+
+async function startBot() {
+    const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
+    const { version } = await fetchLatestBaileysVersion();
+    const logger = pino({ level: 'silent' });
+
+    const sock = makeWASocket({
+        version,
+        logger,
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, logger),
+        },
+        browser: Browsers.ubuntu('Chrome'),
+        printQRInTerminal: false,
+        markOnlineOnConnect: true,
+        syncFullHistory: false,
+    });
+
+    if (!sock.authState.creds.registered) {
+        const mode = await ask('Login method? (1 = QR Code, 2 = Pairing Code): ');
+        if (mode === '2') {
+            const phone = (await ask('Masukkan nomor WA (contoh 628123456789): ')).replace(/\D/g, '');
+            setTimeout(async () => {
+                try {
+                    const code = await sock.requestPairingCode(phone);
+                    console.log(`\n[PAIRING CODE] ${code?.match(/.{1,4}/g)?.join('-') || code}\n`);
+                } catch (e) {
+                    console.error('[PAIRING] Gagal:', e.message);
+                }
+            }, 3000);
+        }
+    }
+
+    sock.ev.on('creds.update', saveCreds);
+
+    sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
+        if (qr) {
+            console.log('\n[QR] Scan QR berikut di WhatsApp:');
+            qrcode.generate(qr, { small: true });
+        }
+        if (connection === 'open') {
+            console.log(`[READY] ${config.botName} terhubung (${sessionDir})${privateMode ? ' [PRIVATE MODE]' : ''}`);
+        }
+        if (connection === 'close') {
+            const code = lastDisconnect?.error?.output?.statusCode;
+            const shouldReconnect = code !== DisconnectReason.loggedOut;
+            console.log(`[CONN] Koneksi terputus (code: ${code}). ${shouldReconnect ? 'Menghubungkan ulang...' : 'Logged out.'}`);
+            if (shouldReconnect) setTimeout(startBot, 3000);
+        }
+    });
+
+    sock.ev.on('messages.upsert', async ({ messages, type }) => {
+        if (type !== 'notify') return;
+        for (const msg of messages) {
+            if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
+
+            const from = msg.key.remoteJid;
+            const sender = msg.key.participant || from;
+            const senderPhone = (getPnForLid(sender) || sender).split('@')[0].split(':')[0].replace(/\D/g, '');
+            if (msg.key.participantPn) saveLidMapping(sender, msg.key.participantPn);
+
+            if (privateMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
+
+            const realMsg = getRealMessage(msg.message);
+            const text = extractText(realMsg).trim();
+            if (!text) continue;
+
+            const prefixMatch = text.match(config.prefixes);
+            if (!prefixMatch) continue;
+
+            await handleCommand({
+                sock,
+                msg,
+                realMsg,
+                from,
+                sender,
+                senderPhone,
+                pushName: msg.pushName || 'User',
+                text,
+                usedPrefix: prefixMatch[0],
+            });
+        }
+    });
+}
+
+startBot().catch(err => {
+    console.error('[FATAL]', err);
+    process.exit(1);
+});
