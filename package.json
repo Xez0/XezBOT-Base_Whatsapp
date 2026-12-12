@@ -10,7 +10,6 @@
     "postinstall": "node scripts/patch_baileys.js"
   },
   "dependencies": {
-    "@ryuu-reinzz/button-helper": "^2.2.3",
     "@whiskeysockets/baileys": "^7.0.0-rc14",
     "axios": "^1.7.2",
     "cheerio": "^1.0.0",
