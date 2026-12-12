@@ -73,7 +73,7 @@ async function handleCommand(ctx) {
     }
 
     try {
-        await cmd.execute({ ...ctx, args: parts, isOwner: owner, commands, config });
+        await cmd.execute({ ...ctx, isGroup: from.endsWith('@g.us'), args: parts, isOwner: owner, commands, config });
     } catch (err) {
         console.error(`[CMD:${cmdName}]`, err);
         await sock.sendMessage(from, { text: `Terjadi kesalahan: ${err.message}` }, { quoted: msg }).catch(() => {});
