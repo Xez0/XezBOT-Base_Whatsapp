@@ -95,6 +95,12 @@ async function startBot() {
 
     sock.ev.on('creds.update', saveCreds);
 
+    sock.ev.on('group-participants.update', ({ id, participants, action }) => {
+        if (action === 'add') {
+            try { require('./commands/group/chm').recordJoin(sock, id, participants); } catch {}
+        }
+    });
+
     sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
         if (qr) {
             console.log('\n[QR] Scan QR berikut di WhatsApp:');

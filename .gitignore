@@ -4,6 +4,7 @@ auth_session*/
 temp/
 tmp/
 logs/
+data/
 .env
 *.db
 *.sqlite3
