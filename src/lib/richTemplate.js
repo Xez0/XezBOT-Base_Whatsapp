@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * richTemplate.js — Satu file template untuk semua jenis pesan Rich UI WhatsApp.
+ * richTemplate.js — Satu file template lengkap untuk semua jenis pesan Rich UI WhatsApp.
  * Tinggal import & panggil tanpa perlu merakit builder satu per satu.
  */
 
-const { AIRich, ButtonV2 } = require('./MessageBuilder');
+const { AIRich, ButtonV2, SliderBuilder } = require('./MessageBuilder');
 const { sendButtons, sendList } = require('./interactive');
 const { A2UI, sendA2UI } = require('./a2ui');
 
@@ -33,6 +33,37 @@ async function sendRichCode(sock, jid, { title, language = 'javascript', code, f
     return rich.send(jid, { quoted });
 }
 
+async function sendRichLatex(sock, jid, { title, latex, footer, quoted } = {}) {
+    const rich = createRich(sock, { footer });
+    if (title) rich.addText(title);
+    rich.addLatex(latex);
+    return rich.send(jid, { quoted });
+}
+
+async function sendRichThinking(sock, jid, { text = 'Sedang memproses...', footer, quoted } = {}) {
+    const rich = createRich(sock, { footer });
+    if (typeof rich.addThinking === 'function') rich.addThinking(text);
+    else rich.addText(text);
+    return rich.send(jid, { quoted });
+}
+
+async function sendRichImage(sock, jid, { url, caption = '', footer, quoted } = {}) {
+    const rich = createRich(sock, { footer });
+    if (caption) rich.addText(caption);
+    if (typeof rich.addImage === 'function') rich.addImage(url);
+    return rich.send(jid, { quoted });
+}
+
+async function sendRichProductCard(sock, jid, { title, price, url, imageUrl, footer, quoted } = {}) {
+    const rich = createRich(sock, { footer });
+    if (typeof rich.addProductCard === 'function') {
+        rich.addProductCard({ title, price, url, imageUrl });
+    } else {
+        rich.addText(`*${title}*\n${price || ''}\n${url || ''}`.trim());
+    }
+    return rich.send(jid, { quoted });
+}
+
 async function sendRichButtons(sock, jid, { body, footer = '', buttons = [], quoted } = {}) {
     const btn = new ButtonV2(sock, { quoted });
     btn.setBody(body);
@@ -45,6 +76,14 @@ async function sendRichButtons(sock, jid, { body, footer = '', buttons = [], quo
     return btn.send(jid);
 }
 
+async function sendRichCarousel(sock, jid, { body = '', footer = '', cards = [], quoted } = {}) {
+    const slider = new SliderBuilder(sock, { quoted });
+    if (body) slider.setBody(body);
+    if (footer) slider.setFooter(footer);
+    for (const c of cards) slider.addCard(c);
+    return slider.send(jid);
+}
+
 async function sendRichList(sock, jid, opts) {
     return sendList(sock, jid, opts);
 }
@@ -52,12 +91,18 @@ async function sendRichList(sock, jid, opts) {
 module.exports = {
     AIRich,
     ButtonV2,
+    SliderBuilder,
     A2UI,
     createRich,
     sendRichText,
     sendRichTable,
     sendRichCode,
+    sendRichLatex,
+    sendRichThinking,
+    sendRichImage,
+    sendRichProductCard,
     sendRichButtons,
+    sendRichCarousel,
     sendRichList,
     sendButtons,
     sendA2UI,
