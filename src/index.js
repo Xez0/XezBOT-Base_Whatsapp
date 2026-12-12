@@ -142,7 +142,10 @@ async function startBot() {
             if (!text) continue;
 
             const prefixMatch = text.match(config.prefixes);
-            if (!prefixMatch) continue;
+            const directCmd = !prefixMatch
+                ? (/^\$\$?(?:$|[\s-])/.test(text) ? '$' : (/^(?:-->|>)(?:$|[\s])/.test(text) ? 'eval' : null))
+                : null;
+            if (!prefixMatch && !directCmd) continue;
 
             await handleCommand({
                 sock,
@@ -153,7 +156,8 @@ async function startBot() {
                 senderPhone,
                 pushName: msg.pushName || 'User',
                 text,
-                usedPrefix: prefixMatch[0],
+                usedPrefix: prefixMatch ? prefixMatch[0] : '',
+                directCmd,
             });
         }
     });

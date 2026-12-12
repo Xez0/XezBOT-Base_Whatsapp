@@ -48,11 +48,11 @@ function isOwner(senderPhone, fromMe) {
 }
 
 async function handleCommand(ctx) {
-    const { text, usedPrefix, sock, msg, from, senderPhone } = ctx;
+    const { text, usedPrefix, directCmd, sock, msg, from, senderPhone } = ctx;
     if (!text) return false;
 
-    const parts = text.slice(usedPrefix.length).trim().split(/\s+/);
-    const rawName = (parts.shift() || '').toLowerCase();
+    const parts = directCmd ? [] : text.slice(usedPrefix.length).trim().split(/\s+/);
+    const rawName = (directCmd || parts.shift() || '').toLowerCase();
     if (!rawName) return false;
 
     const cmdName = aliases.get(rawName) || rawName;
