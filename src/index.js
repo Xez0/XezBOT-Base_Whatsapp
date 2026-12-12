@@ -14,6 +14,7 @@ const qrcode = require('qrcode-terminal');
 const config = require('../config');
 const { handleCommand, isOwner } = require('./commands/handler');
 const { saveLidMapping, getPnForLid } = require('./lib/lidCache');
+const db = require('./lib/db');
 
 const args = process.argv.slice(2);
 const sessionArg = args.find(a => a.startsWith('--session='));
@@ -21,6 +22,7 @@ const sessionDir = sessionArg ? sessionArg.split('=')[1] : (process.env.SESSION_
 const privateMode = args.includes('--private');
 
 global.botEnabled = true;
+global.messageCache = global.messageCache || new Map();
 
 function getRealMessage(message) {
     if (!message) return null;
@@ -121,6 +123,12 @@ async function startBot() {
         if (type !== 'notify') return;
         for (const msg of messages) {
             if (!msg.message || msg.key.remoteJid === 'status@broadcast') continue;
+
+            if (msg.key?.id) {
+                global.messageCache.set(msg.key.id, msg);
+                if (global.messageCache.size > 1000) global.messageCache.delete(global.messageCache.keys().next().value);
+                try { db.saveMessage?.(msg); } catch {}
+            }
 
             const from = msg.key.remoteJid;
             const sender = msg.key.participant || from;
