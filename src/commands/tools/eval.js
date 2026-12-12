@@ -772,7 +772,7 @@ module.exports = {
 
         // Helper instan kirim file ke chat: > sf('fm.js') atau > sendFile('package.json')
         const sf = async (target, caption = '') => {
-            const { findProjectFile } = require('./sf');
+            const { findProjectFile } = require('../general/sf');
             const resolved = findProjectFile(target);
             if (!resolved || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
                 throw new Error(`File '${target}' tidak ditemukan di project`);
