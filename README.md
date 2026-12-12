@@ -11,7 +11,7 @@ Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukunga
 - **Command Bawaan & Unik**:
   - **General**: `menu`, `ping`, `info`, `owner`, `on`, `off`, `del`, `cancel`
   - **Group**: `tagall`, `hidetag`, `kick`, `add`, `promote`, `demote`, `infogc`
-  - **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`, `lens`
+  - **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`, `lens`, `crm`, `insp`, `addnode`
   - **Downloader**: `aio`, `yts`, `mediafire`, `spotify`
   - **Fun**: `gacha`
 - **Multi-Session & Private Mode**: Mendukung `--session=auth_session_2` dan `--private`.

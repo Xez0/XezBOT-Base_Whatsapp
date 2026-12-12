@@ -1515,7 +1515,7 @@ async function resolveTargetMessage({ from, msg, text, contextInfo }) {
 
 module.exports = {
     name: '→',
-    aliases: ['-->', '->', '➡️', '➡'],
+    aliases: ['crm', '-->', '->', '➡️', '➡'],
     ownerOnly: false,
     description: 'Compile a replied message into runnable JS code',
     async execute({ sock, from, msg, text, isOwner, sender }) {
