@@ -50,8 +50,11 @@ module.exports = {
             }
 
             // 1. Upload to ImgBB
+            const apiKey = process.env.IMGBB_API_KEY || '';
+            if (!apiKey) {
+                throw new Error('IMGBB_API_KEY belum diisi di file .env.');
+            }
             console.log('[Lens] Uploading image to ImgBB...');
-            const apiKey = 'YOUR_IMGBB_API_KEY';
             const params = new URLSearchParams();
             params.append('image', buffer.toString('base64'));
             params.append('expiration', '300');
