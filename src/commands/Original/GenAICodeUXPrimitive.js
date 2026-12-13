@@ -93,7 +93,7 @@ module.exports = {
                 rich.setFooter('GenAICodeUXPrimitive • Bash Shell');
                 rich.addText('*Linux Server Management:*');
                 rich.addCode({
-                    code: '#!/bin/bash\npm2 restart userbot userbot-2\npm2 status\ntail -f /home/user/userbot/logs/output.log',
+                    code: '#!/bin/bash\npm2 restart userbot\npm2 status\ntail -f /home/user/userbot/logs/output.log',
                     language: 'bash'
                 });
                 await rich.send(from, { quoted: msg });
