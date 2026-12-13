@@ -1,6 +1,6 @@
 # Base XezBOT (WhatsApp Bot)
 
-Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukungan **Rich UI lengkap** (`AIRich`, `ButtonV2`, `SliderBuilder`, `A2UI`, `FOA`, 82 `Original` GenAI/FOA Primitives, dan 1-file template `richTemplate.js`), multi-session, pairing code & QR, serta auto-loader command (**184 command** siap pakai).
+Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukungan **Rich UI lengkap** (`AIRich`, `ButtonV2`, `SliderBuilder`, `A2UI`, `FOA`, 82 `Original` GenAI/FOA Primitives, dan 1-file template `richTemplate.js`), multi-session, pairing code & QR, serta auto-loader command (**198 command** siap pakai).
 
 ---
 
@@ -78,7 +78,7 @@ Base WhatsApp Bot modular berbasis `@whiskeysockets/baileys` (v7) dengan dukunga
 * **Command Bawaan & Unik**:
   * **General**: `menu`, `ping`, `info`, `owner`, `owner2`, `owner3`, `sf`, `on`, `off`, `del`, `cancel`
   * **Group**: `tagall`, `hidetag`, `ftag`, `kick`, `kickall`, `add`, `promote`, `demote`, `infogc`, `botjoin`, `gc`, `chm`, `tes-spr`
-  * **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`, `lens`, `crm`, `insp`, `addnode`, `$` / `$$` (`runcrm`), `eval` / `eval2` (`>` / `-->`)
+  * **Tools**: `sticker`, `smeme`, `brat`, `tts`, `ssweb`, `ai`, `pdf`, `tgs`, `remini`, `unblur`, `stalkff`, `stalkml`, `lens`, `crm`, `insp`, `addnode`, `$` / `$$` (`runcrm`), `eval` / `eval2` (`>` / `-->`), `stub`, `alert`, `notif`, `notif-ai`, `spack`, `view`, `tema`, `bubble`, `bubblegc`, `delm`, `fm`, `vot`, `pl`, `lm`
   * **Downloader**: `aio`, `ytconv`, `tiktok` (`tt`), `ttdesain`, `yt`, `ig`, `fbdl`, `x`, `tourl`, `yts`, `mediafire`, `spotify`
   * **Status & Ads**: `swgc` (`swgc0`–`swgc6`, `swgc-custom`, `swgcv4`, `swgc-debug*`), `ads` (`ads0`–`ads4`, `adshack`, `ads-label`)
   * **Fun**: `gacha`, `slots`, `slot2`, `slot3`
