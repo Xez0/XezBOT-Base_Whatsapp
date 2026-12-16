@@ -5,7 +5,7 @@
  * Tinggal import & panggil tanpa perlu merakit builder satu per satu.
  */
 
-const { AIRich, ButtonV2, SliderBuilder } = require('./MessageBuilder');
+const { AIRich, Button, ButtonV2, Carousel } = require('./MessageBuilder');
 const { sendButtons, sendList } = require('./interactive');
 const { A2UI, sendA2UI } = require('./a2ui');
 
@@ -64,24 +64,38 @@ async function sendRichProductCard(sock, jid, { title, price, url, imageUrl, foo
     return rich.send(jid, { quoted });
 }
 
-async function sendRichButtons(sock, jid, { body, footer = '', buttons = [], quoted } = {}) {
-    const btn = new ButtonV2(sock, { quoted });
-    btn.setBody(body);
+async function sendRichButtons(sock, jid, { title = '', subtitle = '', body = '', footer = '', buttons = [], quoted } = {}) {
+    const btn = new Button(sock).setBody(body);
+    if (title) btn.setTitle(title);
+    if (subtitle) btn.setSubtitle(subtitle);
     if (footer) btn.setFooter(footer);
     for (const b of buttons) {
         if (b.url) btn.addUrl(b.label, b.url);
         else if (b.copy) btn.addCopy(b.label, b.copy);
-        else btn.addQuickReply(b.label, b.id);
+        else btn.addReply(b.label, b.id);
     }
-    return btn.send(jid);
+    return btn.send(jid, { quoted });
+}
+
+async function sendLocationButtons(sock, jid, { title = '', subtitle = '', body = '', footer = '', thumbnail, buttons = [], quoted } = {}) {
+    const btn = new ButtonV2(sock).setBody(body);
+    if (title) btn.setTitle(title);
+    if (subtitle) btn.setSubtitle(subtitle);
+    if (footer) btn.setFooter(footer);
+    if (thumbnail) btn.setThumbnail(thumbnail);
+    for (const b of buttons) {
+        if (b.raw) btn.addRawButton(b.raw);
+        else btn.addButton(b.label, b.id);
+    }
+    return btn.send(jid, { quoted });
 }
 
 async function sendRichCarousel(sock, jid, { body = '', footer = '', cards = [], quoted } = {}) {
-    const slider = new SliderBuilder(sock, { quoted });
+    const slider = new Carousel(sock);
     if (body) slider.setBody(body);
     if (footer) slider.setFooter(footer);
     for (const c of cards) slider.addCard(c);
-    return slider.send(jid);
+    return slider.send(jid, { quoted });
 }
 
 async function sendRichList(sock, jid, opts) {
@@ -90,8 +104,10 @@ async function sendRichList(sock, jid, opts) {
 
 module.exports = {
     AIRich,
+    Button,
     ButtonV2,
-    SliderBuilder,
+    Carousel,
+    SliderBuilder: Carousel,
     A2UI,
     createRich,
     sendRichText,
@@ -102,6 +118,7 @@ module.exports = {
     sendRichImage,
     sendRichProductCard,
     sendRichButtons,
+    sendLocationButtons,
     sendRichCarousel,
     sendRichList,
     sendButtons,
