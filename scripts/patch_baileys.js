@@ -32,7 +32,7 @@ function patchFile(filePath, oldStr, newStr, label, marker) {
     return true;
 }
 
-// Patch 1: simpan stanza mentah untuk keperluan detector/patroli.
+// Patch 1: simpan stanza mentah (_rawStanza) untuk inspect/crm.
 patchFile(
     DECODE_FILE,
     `    if (key.fromMe) {\n        fullMessage.status = proto.WebMessageInfo.Status.SERVER_ACK;\n    }\n    return {`,

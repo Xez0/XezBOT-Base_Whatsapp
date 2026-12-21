@@ -1,29 +1,25 @@
 'use strict';
 
-/**
- * Shared skeleton template for account/service commands (no provider logic or data included).
- */
-module.exports = function createServiceSkeleton(name, aliases, label, description) {
+const tesSpr = require('../group/tes-spr');
+
+module.exports = function createServiceCommand(name, aliases, label, description) {
     return {
         name,
         aliases,
         category: 'services',
         description,
-        async execute({ sock, msg, from, usedPrefix = '.', args = [] }) {
-            const sub = (args[0] || '').toLowerCase();
-            const text = [
-                `*${label} (Template Skeleton)*`,
-                `Command \`${usedPrefix}${name}\` siap dikustomisasi.`,
-                '',
-                '*Sub-command contoh:*',
-                `• \`${usedPrefix}${name} cek\` — Contoh validasi/cek`,
-                `• \`${usedPrefix}${name} info\` — Info layanan`,
-                '',
-                `Argumen diterima: \`${sub || '-'}\``,
-                '_Tambahkan logika/API/database milikmu di file command ini._',
-            ].join('\n');
+        async execute(ctx) {
+            const { sock, msg, from, sender, isGroup, args = [], usedPrefix = '.' } = ctx;
+            const text = args.join(' ').trim() || `[${label}] Pesan khusus untukmu.`;
 
-            return sock.sendMessage(from, { text }, { quoted: msg });
+            if (isGroup) {
+                const target = (sender || '').split('@')[0].split(':')[0];
+                const mode = args[0] === '-all' ? [] : ['-only', `-t`, target];
+                const body = args[0] === '-all' ? (args.slice(1).join(' ').trim() || text) : text;
+                return tesSpr.execute({ ...ctx, args: [...mode, body] });
+            }
+
+            return sock.sendMessage(from, { text: `*${label}*\n${text}\n\n_${usedPrefix}${name} -all <teks> di grup untuk tag personalisasi semua member._` }, { quoted: msg });
         },
     };
 };

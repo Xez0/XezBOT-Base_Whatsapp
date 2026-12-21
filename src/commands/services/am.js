@@ -1,2 +1,2 @@
 'use strict';
-module.exports = require('./_skeleton')('am', ['alightmotion'], 'Alight Motion', 'Kerangka command Alight Motion (template kosong)');
+module.exports = require('./_skeleton')('am', ['amprem', 'alightmotion'], 'Alight Motion', 'Auto Premium Alight Motion');
