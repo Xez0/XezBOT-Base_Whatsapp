@@ -11,7 +11,7 @@ const instaboxClient = require('../../lib/instaboxClient');
 const TEMP_DIR = path.join(__dirname, '../../temp');
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const CONFIG_PATH = path.join(__dirname, '../../data/tourl_config.json');
+const CONFIG_PATH = path.join(__dirname, '../../../data/tourl_config.json');
 
 // Muat konfigurasi default provider
 function loadConfig() {

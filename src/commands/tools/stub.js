@@ -7,14 +7,14 @@
         try {
             const fs = require('fs');
             const path = require('path');
-            const stubConfigFile = path.join(__dirname, '../../data/stubConfig.json');
+            const stubConfigFile = path.join(__dirname, '../../../data/stubConfig.json');
             const saveStubConfig = () => {
                 try {
                     const data = {
                         status: global.stubReactStatus,
                         emoji: global.stubReactEmoji
                     };
-                    if (!fs.existsSync(path.join(__dirname, '../../data'))) fs.mkdirSync(path.join(__dirname, '../../data'), { recursive: true });
+                    if (!fs.existsSync(path.join(__dirname, '../../../data'))) fs.mkdirSync(path.join(__dirname, '../../../data'), { recursive: true });
                     fs.writeFileSync(stubConfigFile, JSON.stringify(data));
                 } catch (e) {}
             };

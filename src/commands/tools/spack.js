@@ -46,7 +46,7 @@ async function encryptMedia(buffer, mediaKey, mediaType) {
     };
 }
 
-const CACHE_FILE = path.join(__dirname, '../../data/sticker_pack_cache.json');
+const CACHE_FILE = path.join(__dirname, '../../../data/sticker_pack_cache.json');
 
 function reconstructBuffers(obj) {
     if (!obj || typeof obj !== 'object') return obj;

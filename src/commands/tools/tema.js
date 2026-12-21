@@ -13,7 +13,7 @@ const {
 
 const Writer = pb.Writer;
 
-const STATE_DIR = path.join(__dirname, '../../data/group_themes');
+const STATE_DIR = path.join(__dirname, '../../../data/group_themes');
 const STATE_INDEX = path.join(STATE_DIR, 'index.json');
 if (!fs.existsSync(STATE_DIR)) fs.mkdirSync(STATE_DIR, { recursive: true });
 
@@ -286,7 +286,7 @@ async function fetchUrlBuffer(url) {
 }
 
 async function recoverLastWallpaperFromDb(from) {
-    const dbFile = path.join(__dirname, '../../data/messages.db');
+    const dbFile = path.join(__dirname, '../../../data/messages.db');
     if (!fs.existsSync(dbFile)) return null;
     let sqlite3;
     try { sqlite3 = require('sqlite3'); } catch { return null; }
