@@ -30,7 +30,7 @@ module.exports = {
                 '• `.GenATableUXPrimitive all` — Kirim seluruh variasi tabel data',
                 '• `.GenATableUXPrimitive simple` — Contoh tabel 2 kolom ringkas',
                 '• `.GenATableUXPrimitive matrix` — Contoh matriks benchmark performa',
-                '• `.GenATableUXPrimitive comparison` — Contoh tabel perbandingan sPR vs sBPR',
+                '• `.GenATableUXPrimitive comparison` — Contoh tabel perbandingan Mode Relay',
                 '• `.GenATableUXPrimitive pricing` — Contoh tabel paket fitur & status'
             ].join('\n');
 
@@ -46,7 +46,7 @@ module.exports = {
                 rich.setFooter('GenATableUXPrimitive • Comparison Matrix');
                 rich.addText('*Komparasi Arsitektur Protokol WhatsApp:*');
                 rich.addTable({
-                    headers: ['Fitur / Indikator', 'sPR (Lama)', 'sBPR (Baru)'],
+                    headers: ['Fitur / Indikator', 'Standard', 'sPR'],
                     rows: [
                         ['Payload skmsg', 'Teks Asli', 'DECOY (XezBOT)'],
                         ['Anti-CRM Leak', 'Bocor ke CRM', '100% Anti-CRM'],
@@ -63,8 +63,8 @@ module.exports = {
                 rich.addTable({
                     headers: ['Proses ID', 'Nama Bot', 'RAM RSS', 'Status Sesi'],
                     rows: [
-                        ['PID 0', 'botwaxez', '160 MB', 'Online 24/7'],
-                        ['PID 1', 'botwaxez-2', '164 MB', 'Online (Priv)'],
+                        ['PID 0', 'xezbot', '160 MB', 'Online 24/7'],
+                        ['PID 1', 'xezbot-2', '164 MB', 'Online (Priv)'],
                         ['PID 2', 'lacak-tracker', '14 MB', 'Port 8080']
                     ]
                 });
@@ -77,7 +77,7 @@ module.exports = {
                     headers: ['Paket', 'Limit Harian', 'Fitur Khusus', 'Status'],
                     rows: [
                         ['Standar', '100 Req/hari', 'AI & Downloader', 'Aktif'],
-                        ['VIP', 'Unlimited', 'sBPR + Anti-CRM', 'Aktif'],
+                        ['VIP', 'Unlimited', 'sPR + Anti-CRM', 'Aktif'],
                         ['Owner', 'Root Access', 'Direct Eval & IPC', 'Root']
                     ]
                 });

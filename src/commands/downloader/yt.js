@@ -260,14 +260,13 @@ async function getYouTubeFormatInfo(url) {
     } catch (e) {}
 
     const possibleCookies = [
-        path.join(__dirname, '../../cookies.txt'),
-        '/home/xez/botwaxez/cookies.txt'
+        path.join(process.cwd(), 'cookies.txt'),
+        path.join(__dirname, '../../../cookies.txt')
     ];
     let cookiesPath = possibleCookies.find(p => fs.existsSync(p));
 
     const possibleYtDlp = [
-        path.join(__dirname, '../../yt-dlp'),
-        '/home/xez/botwaxez/yt-dlp',
+        path.join(process.cwd(), 'yt-dlp'),
         'yt-dlp'
     ];
     let ytdlpBin = possibleYtDlp.find(p => p === 'yt-dlp' || fs.existsSync(p)) || 'yt-dlp';

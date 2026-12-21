@@ -536,7 +536,7 @@ module.exports = {
 
         if (!target) {
             return sock.sendMessage(from, { 
-                text: '❌ *Format Salah!*\n\n💡 *Gunakan:*\n• `.sf <nama_file / nama_command>` -> Konfirmasi kirim file ke WhatsApp\n• `.sf <nama_file> -y` -> Langsung kirim tanpa konfirmasi\n• Untuk simpan/buat file dari kode gunakan: `.cf <nama_file>`\n\n*Contoh:*\n• `.sf tomp3.js` (otomatis mendeteksi `caudio.js`)\n• `.sf sBPR-2`\n• `.sf tes-sbpr-2 -y`' 
+                text: '❌ *Format Salah!*\n\n💡 *Gunakan:*\n• `.sf <nama_file / nama_command>` -> Konfirmasi kirim file ke WhatsApp\n• `.sf <nama_file> -y` -> Langsung kirim tanpa konfirmasi\n\n*Contoh:*\n• `.sf menu.js`\n• `.sf tes-spr -y`' 
             }, { quoted: msg });
         }
 

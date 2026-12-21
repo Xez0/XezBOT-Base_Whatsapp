@@ -66,7 +66,7 @@ module.exports = {
                 rich.setFooter('GenAICodeUXPrimitive • JavaScript');
                 rich.addText('*JavaScript / Node.js Engine:*');
                 rich.addCode({
-                    code: '// sBPR Atomic Dispatch Pipeline\nconst prepared = await stageBatchesInMemory(devices);\nif (prepared.length > 0) {\n    for (const stanza of prepared) {\n        await sock.sendNode(stanza);\n    }\n}',
+                    code: '// sPR Atomic Dispatch Pipeline\nconst prepared = await stageBatchesInMemory(devices);\nif (prepared.length > 0) {\n    for (const stanza of prepared) {\n        await sock.sendNode(stanza);\n    }\n}',
                     language: 'javascript'
                 });
                 await rich.send(from, { quoted: msg });

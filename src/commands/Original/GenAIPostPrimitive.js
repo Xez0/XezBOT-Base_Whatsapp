@@ -48,10 +48,10 @@ module.exports = {
                 rich.addPost({
                     author: 'Xez',
                     title: 'XezBot v4.7 Update Release',
-                    content: 'Engine sBPR resmi dirilis dengan garansi 100% Anti-CRM dan isolasi kegagalan per-perangkat tanpa kebocoran data.',
+                    content: 'Engine sPR resmi dirilis dengan dukungan Anti-CRM dan isolasi kegagalan per-perangkat.',
                     likes: 15420,
                     comments: 842,
-                    url: 'https://xezz.dev/post/sbpr-release',
+                    url: 'https://xezz.dev/post/spr-release',
                     image: SAMPLE_IMAGE
                 });
                 await rich.send(from, { quoted: msg });
