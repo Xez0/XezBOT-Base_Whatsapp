@@ -19,7 +19,7 @@ function getStaticCommandKeys() {
     if (staticCmdKeys) return staticCmdKeys;
     staticCmdKeys = new Set();
     try {
-        const handlerPath = path.join(__dirname, 'handler.js');
+        const handlerPath = path.join(__dirname, '..', 'handler.js');
         if (fs.existsSync(handlerPath)) {
             const content = fs.readFileSync(handlerPath, 'utf8');
             const match = content.match(/const commands = \{([\s\S]*?)\n\};/);
@@ -44,21 +44,13 @@ function getBotCommandInfo(cmdName) {
         return { exists: true, name: clean, ownerOnly: true };
     }
 
-    // 2. Cek runtime handler (jika sudah di-load)
+    // 2. Cek runtime handler (Map commands & aliases)
     try {
         const handler = require('../handler');
-        if (handler) {
-            if (handler.commands && handler.commands[clean]) {
-                const cmd = handler.commands[clean];
-                const isOwner = !!(cmd && cmd.ownerOnly);
-                return { exists: true, name: clean, ownerOnly: isOwner };
-            }
-            if (handler.originalCommands && handler.originalCommands[clean]) {
-                return { exists: true, name: clean, ownerOnly: true };
-            }
-            if (handler.customCommands && handler.customCommands[clean]) {
-                return { exists: true, name: clean, ownerOnly: true };
-            }
+        const resolvedName = handler?.aliases?.get?.(clean) || clean;
+        const cmd = handler?.commands?.get?.(resolvedName);
+        if (cmd) {
+            return { exists: true, name: cmd.name, ownerOnly: Boolean(cmd.ownerOnly || cmd.category === 'Original') };
         }
     } catch (_) {}
 

@@ -155,7 +155,7 @@ async function extractCode(contextInfo, sock, from, msg, targetRowId = null) {
 module.exports = {
     name: '$',
     aliases: ['runcrm', '$$'],
-    ownerOnly: false,
+    ownerOnly: true,
     description: 'Run compiled JS code ($$) or instantly auto-relay replied message ($)',
     async execute({ sock, from, msg, sender, isOwner, isUserVip, text }) {
         if (!isOwner) {

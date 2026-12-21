@@ -24,6 +24,8 @@ const privateMode = args.includes('--private');
 global.botEnabled = true;
 global.messageCache = global.messageCache || new Map();
 
+process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
+
 function getRealMessage(message) {
     if (!message) return null;
     const wrappers = [
