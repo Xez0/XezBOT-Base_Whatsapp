@@ -15,7 +15,7 @@ module.exports = {
         if (['-h', '--help', 'help', '-?'].includes(sub)) {
             const statusText = global.selfMode ? '🔒 *SELF MODE*' : '🌐 *PUBLIC MODE*';
             await sock.sendMessage(from, {
-                text: `*[ SELF / PUBLIC MODE ]*\nStatus saat ini: ${statusText}\n\n• \`${p}self\` — Toggle Self / Public\n• \`${p}self on\` — Hanya merespons Owner\n• \`${p}self off\` / \`${p}public\` — Respons semua pengguna\n• \`${p}self status\` — Cek status mode`
+                text: `*[ SELF / PUBLIC MODE ]*\nStatus saat ini: ${statusText}\n\n• \`${p}self\` / \`${p}self on\` — Aktifkan mode Self (hanya Owner)\n• \`${p}self off\` / \`${p}public\` — Aktifkan mode Public (semua pengguna)\n• \`${p}self status\` — Cek status mode`
             }, { quoted: msg });
             return;
         }
@@ -32,16 +32,7 @@ module.exports = {
             return;
         }
 
-        if (sub === 'on' || sub === 'self') {
-            global.selfMode = true;
-            await sock.sendMessage(from, { text: '🔒 *Mode Self aktif.*\nBot sekarang hanya merespons perintah dari Owner.' }, { quoted: msg });
-            return;
-        }
-
-        global.selfMode = !global.selfMode;
-        const msgText = global.selfMode
-            ? '🔒 *Mode Self aktif.*\nBot sekarang hanya merespons perintah dari Owner.'
-            : '🌐 *Mode Public aktif.*\nBot kembali merespons perintah dari semua pengguna.';
-        await sock.sendMessage(from, { text: msgText }, { quoted: msg });
+        global.selfMode = true;
+        await sock.sendMessage(from, { text: '🔒 *Mode Self aktif.*\nBot sekarang hanya merespons perintah dari Owner.' }, { quoted: msg });
     }
 };

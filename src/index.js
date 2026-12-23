@@ -145,8 +145,9 @@ async function startBot() {
 
             const from = msg.key.remoteJid;
             const sender = msg.key.participant || from;
-            const senderPhone = (getPnForLid(sender) || sender).split('@')[0].split(':')[0].replace(/\D/g, '');
-            if (msg.key.participantPn) saveLidMapping(sender, msg.key.participantPn);
+            const pnJid = msg.key.participantPn || msg.key.senderPn;
+            if (pnJid) saveLidMapping(sender, pnJid);
+            const senderPhone = (pnJid || getPnForLid(sender) || sender).split('@')[0].split(':')[0].replace(/\D/g, '');
 
             if (global.selfMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
 
