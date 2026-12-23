@@ -60,6 +60,7 @@ async function handleCommand(ctx) {
     if (!cmd) return false;
 
     const owner = isOwner(senderPhone, msg.key?.fromMe);
+    if (global.selfMode && !owner) return false;
     if ((!global.botEnabled || global.mutedGroups?.has(from)) && cmdName !== 'on' && !owner) return false;
 
     if (cmd.ownerOnly && !owner) {

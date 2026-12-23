@@ -23,6 +23,7 @@ const sessionDir = sessionArg ? sessionArg.split('=')[1] : (process.env.SESSION_
 const privateMode = args.includes('--private');
 
 global.botEnabled = true;
+global.selfMode = privateMode;
 global.messageCache = global.messageCache || new Map();
 
 process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
@@ -147,7 +148,7 @@ async function startBot() {
             const senderPhone = (getPnForLid(sender) || sender).split('@')[0].split(':')[0].replace(/\D/g, '');
             if (msg.key.participantPn) saveLidMapping(sender, msg.key.participantPn);
 
-            if (privateMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
+            if (global.selfMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
 
             const realMsg = getRealMessage(msg.message);
             const text = extractText(realMsg).trim();
