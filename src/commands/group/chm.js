@@ -16,12 +16,12 @@ const sha256 = (b) => crypto.createHash('sha256').update(b).digest();
 const DEFAULT_SENDER = '0@s.whatsapp.net';
 const PRESET_LINES = ['0: Halo XezBOT.', '11111: Halo Hadi.', '66666: Columbina Hyposelenia.'];
 const DEFAULT_WEL_LINES = [
-    "0: Selamat datang di '<nama grup>'",
-    '0: Cek deskripsi grup untuk command penggunaan bot.'
+    '0: Selamat datang di grup <nama grup>',
+    '13135550002: Cek deskripsi grup untuk informasi !'
 ];
 const DEFAULT_WEL_LINES_EN = [
-    "0: Welcome to '<nama grup>'",
-    '0: Check the group description for bot usage commands.'
+    '0: Welcome to <nama grup>',
+    '13135550002: Check the group description for information!'
 ];
 const CENBIR_ACCOUNTS = [
     { name: 'WhatsApp', num: '0' },
@@ -390,7 +390,7 @@ function parseInput(rawBody, quotedCtx, fallbackSender) {
             else if (tk === '--target' && i + 1 < tokens.length) targetJid = normalizeJid(tokens[++i], targetJid);
             else if (tk === '--chain') useChain = true;
             else if (tk === '--debug') debug = true;
-            else if (tk === '-wel' || tk === '--wel') isWel = true;
+            else if (tk === '-wel' || tk === '--wel' || tk === '-welcome' || tk === '--welcome') isWel = true;
             else if (tk === '-cenbir' || tk === '--cenbir') isCenbir = true;
             else if (tk === '-meta' || tk === '--meta') isMeta = true;
             else if (tk.startsWith('@') && !line.includes(':')) { const n = tk.replace(/[^0-9]/g, ''); if (n && !targetJid) targetJid = `${n}@s.whatsapp.net`; }
@@ -438,6 +438,11 @@ module.exports = {
     description: 'Custom History Message (API-free)',
     category: 'group',
     recordJoin,
+    sendHistory,
+    buildMessages,
+    renderWelLines,
+    AUTO_LINES,
+    AUTO_LINES_EN,
     async execute({ sock, from, msg, text, usedPrefix, sender }) {
         const p = usedPrefix || '.';
         if (!from?.endsWith('@g.us')) return sock.sendMessage(from, { text: '❌ Fitur *.chm* hanya bisa digunakan di dalam grup!' }, { quoted: msg });
@@ -446,7 +451,7 @@ module.exports = {
         const quotedCtx = msg?.message?.extendedTextMessage?.contextInfo;
 
         if ((!rawBody && !quotedCtx?.participant) || ['-h', '--help', 'help', '-?'].includes(rawBody.toLowerCase())) {
-            return sock.sendMessage(from, { text: `*[ CHM — CUSTOM HISTORY MESSAGE ]*\n\n• \`${p}chm @target\` — Kirim 3 pesan preset\n• \`${p}chm -wel\` — Kirim welcome ke member yang baru masuk grup\n• \`${p}chm -wel @target\` — Kirim welcome ke target tertentu\n• \`${p}chm -cenbir [pesan]\` — Kirim bubble chat dari ${CENBIR_ACCOUNTS.length} akun centang biru (WhatsApp & Meta AI) ke member baru\n• \`${p}chm -cenbir [pesan] @target\` — Kirim bubble chat centang biru ke target tertentu\n• \`${p}chm -meta [pesan]\` — Kirim bubble chat khusus dari Meta AI ke member baru\n• \`${p}chm -meta [pesan] @target\` — Kirim bubble chat khusus dari Meta AI ke target tertentu\n• \`${p}chm -auto <on/off>\` — Auto kirim welcome WhatsApp & Meta AI saat ada yang baru masuk grup\n• \`${p}chm <pesan> @target\` — Kirim 1 pesan fake\n• \`${p}chm <pesan> | <jumlah> @target\` — Kirim N pesan\n• Reply pesan target + \`${p}chm <pesan>\`\n\n*Banyak Pengirim (Nomor / JID):*\n\`\`\`${p}chm @target\n0: Halo XezBOT.\n13135550002: Halo, saya Meta AI!\n628123456789: Halo!\n120220714856508@lid: Nimbrung ah\`\`\`\n\n*Opsi:* \`--chain\`, \`-r <emoji>\`, \`--time <unix>\`, \`--debug\`` }, { quoted: msg });
+            return sock.sendMessage(from, { text: `*[ CHM — CUSTOM HISTORY MESSAGE ]*\n\n• \`${p}chm @target\` — Kirim 3 pesan preset\n• \`${p}chm -welcome\` / \`${p}chm -wel\` — Kirim welcome WhatsApp & Meta AI ke member yang baru masuk grup\n• \`${p}chm -welcome @target\` — Kirim welcome WhatsApp & Meta AI ke target tertentu\n• \`${p}chm -cenbir [pesan]\` — Kirim bubble chat dari ${CENBIR_ACCOUNTS.length} akun centang biru (WhatsApp & Meta AI) ke member baru\n• \`${p}chm -cenbir [pesan] @target\` — Kirim bubble chat centang biru ke target tertentu\n• \`${p}chm -meta [pesan]\` — Kirim bubble chat khusus dari Meta AI ke member baru\n• \`${p}chm -meta [pesan] @target\` — Kirim bubble chat khusus dari Meta AI ke target tertentu\n• \`${p}chm -auto <on/off>\` — Auto kirim welcome WhatsApp & Meta AI saat ada yang baru masuk grup\n• \`${p}chm <pesan> @target\` — Kirim 1 pesan fake\n• \`${p}chm <pesan> | <jumlah> @target\` — Kirim N pesan\n• Reply pesan target + \`${p}chm <pesan>\`\n\n*Banyak Pengirim (Nomor / JID):*\n\`\`\`${p}chm @target\n0: Halo XezBOT.\n13135550002: Halo, saya Meta AI!\n628123456789: Halo!\n120220714856508@lid: Nimbrung ah\`\`\`\n\n*Opsi:* \`--chain\`, \`-r <emoji>\`, \`--time <unix>\`, \`--debug\`` }, { quoted: msg });
         }
 
         const autoMatch = rawBody.match(/^--?auto(?:\s+(on|off))?$/i);
@@ -530,7 +535,7 @@ if (require.main === module) {
     const enc = packAndEncrypt(b.messages);
     assert.ok(enc.encrypted.length > 0 && enc.fileSha256.length === 32 && enc.fileEncSha256.length === 32);
     const wel = renderWelLines(DEFAULT_WEL_LINES, 'Xez Group');
-    assert.deepEqual(wel, ["0: Selamat datang di 'Xez Group'", '0: Cek deskripsi grup untuk command penggunaan bot.']);
+    assert.deepEqual(wel, ['0: Selamat datang di grup Xez Group', '13135550002: Cek deskripsi grup untuk informasi !']);
     const pc = parseInput('-cenbir Halo dunia @62852', null, '999@lid');
     assert.equal(pc.isCenbir, true);
     const cb = renderCenbirLines(pc.cleanLines);

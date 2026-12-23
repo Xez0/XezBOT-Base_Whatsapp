@@ -103,6 +103,32 @@ async function sendRichList(sock, jid, opts) {
     return sendList(sock, jid, opts);
 }
 
+async function sendChm(sock, groupJid, targetJid, { lines = [], useChain = false, reaction = '', customTime = 0 } = {}) {
+    const chm = require('../commands/group/chm');
+    const nowSec = Math.floor(Date.now() / 1000);
+    const win = (14 * 86400) - 60;
+    let baseTs = customTime > 0 ? customTime : (nowSec - win);
+    if (!customTime) {
+        try {
+            const gm = await sock.groupMetadata(groupJid);
+            if (gm?.creation) baseTs = Math.max(Number(gm.creation) + 5, nowSec - win);
+        } catch {}
+    }
+    const built = chm.buildMessages(lines, baseTs, groupJid, { useChain, reaction });
+    return chm.sendHistory(sock, groupJid, targetJid, built.messages);
+}
+
+async function sendChmWelcome(sock, groupJid, targetJid, { groupName, lang = 'id', lines } = {}) {
+    const chm = require('../commands/group/chm');
+    let subject = groupName;
+    if (!subject) {
+        try { subject = (await sock.groupMetadata(groupJid))?.subject; } catch {}
+    }
+    const tpl = Array.isArray(lines) && lines.length ? lines : (lang === 'en' ? chm.AUTO_LINES_EN : chm.AUTO_LINES);
+    const rendered = chm.renderWelLines(tpl, subject);
+    return sendChm(sock, groupJid, targetJid, { lines: rendered });
+}
+
 module.exports = {
     AIRich,
     Button,
@@ -122,6 +148,8 @@ module.exports = {
     sendLocationButtons,
     sendRichCarousel,
     sendRichList,
+    sendChm,
+    sendChmWelcome,
     sendButtons,
     sendA2UI,
 };
