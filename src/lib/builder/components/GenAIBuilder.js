@@ -227,9 +227,14 @@ class GenAIBuilder extends MessageNode {
 	}
 
 	addTable(table, { hyperlink = true, citation = true, latex = true, id, replace, insertAt } = {}) {
+		if (!Array.isArray(table) && table && typeof table === 'object' && (Array.isArray(table.headers) || Array.isArray(table.rows))) {
+			const rows = Array.isArray(table.rows) ? table.rows : [];
+			table = Array.isArray(table.headers) ? [table.headers, ...rows] : rows;
+		}
 		if (!Array.isArray(table)) {
 			throw new TypeError('Table must be an array');
 		}
+		table = table.map((row) => (Array.isArray(row) ? row.map((cell) => String(cell ?? '')) : row));
 
 		const meta = toTableMetadata(table, {
 			hyperlink,

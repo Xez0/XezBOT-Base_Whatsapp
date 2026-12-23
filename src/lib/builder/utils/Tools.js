@@ -40,10 +40,15 @@ class Tools {
 		}
 
 		try {
-			const Jimp = require('jimp');
+			const jimpMod = require('jimp');
+			const Jimp = jimpMod.Jimp || jimpMod.default || jimpMod;
 			const img = await Jimp.read(buffer);
-			img.cover(x, y);
-			return await img.getBufferAsync(Jimp.MIME_PNG);
+			if (typeof img.getBufferAsync === 'function') {
+				img.cover(x, y);
+				return await img.getBufferAsync(Jimp.MIME_PNG);
+			}
+			img.cover({ w: x, h: y });
+			return await img.getBuffer('image/png');
 		} catch (_) {
 			return buffer;
 		}
