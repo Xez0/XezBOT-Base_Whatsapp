@@ -209,6 +209,13 @@ module.exports = {
             return;
         }
 
+        if (!groupName) {
+            try {
+                const meta = await sock.groupMetadata(from);
+                if (meta?.subject) groupName = meta.subject;
+            } catch {}
+        }
+
         const action = args[0] ? args[0].toLowerCase() : '';
         const currentData = getGroupTrust(from);
 
@@ -299,23 +306,15 @@ module.exports = {
                 });
             }
 
-            if (session.isAll) {
-                try {
-                    const { setAutoLeave } = require('../../lib/autoLeaveManager');
-                    setAutoLeave(session.groupId, false, session.groupName, 'gc_trust_all');
-                } catch (_) {}
-            }
-
             const targetDisplay = session.targetType === 'user' ? `@${session.targetPhone}` : 'Seluruh Member Grup';
             const cmdDisplay = session.isAll ? 'Semua Command (-all)' : cmdsToApply.map(c => formatCmdDisplay(c)).join(', ');
-            const extraAutoLeave = session.isAll ? '\nAuto-Leave: 🔴 Nonaktif (Bot Stay Selamanya)' : '';
 
             const textSuccess = `*Hak Akses Berhasil Diberikan*
 
 Target: ${targetDisplay}
 Command: ${cmdDisplay}
 Grup: ${session.groupName}
-Status: Aktif${extraAutoLeave}`;
+Status: Aktif`;
 
             await sock.sendMessage(from, {
                 text: textSuccess,
