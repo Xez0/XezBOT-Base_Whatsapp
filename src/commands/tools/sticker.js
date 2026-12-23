@@ -1,7 +1,6 @@
 'use strict';
 
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
-const { Sticker, StickerTypes } = require('wa-sticker-formatter');
 
 async function getStreamBuffer(mediaMsg, type) {
     const stream = await downloadContentFromMessage(mediaMsg, type);
@@ -24,6 +23,7 @@ module.exports = {
             return sock.sendMessage(from, { text: 'Kirim atau reply gambar/video dengan caption `.sticker`.' }, { quoted: msg });
         }
 
+        const { Sticker, StickerTypes } = require('wa-sticker-formatter');
         const buffer = await getStreamBuffer(img || vid, img ? 'image' : 'video');
         const sticker = new Sticker(buffer, {
             pack: config.stickerPack,
