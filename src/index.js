@@ -15,6 +15,7 @@ const config = require('../config');
 const { handleCommand, isOwner } = require('./commands/handler');
 const { saveLidMapping, getPnForLid } = require('./lib/lidCache');
 const db = require('./lib/db');
+const { wrapSock, isDailyLimitReached } = require('./lib/antiSpam');
 
 const args = process.argv.slice(2);
 const sessionArg = args.find(a => a.startsWith('--session='));
@@ -104,11 +105,13 @@ async function startBot() {
         }
     }
 
+    const safeSock = wrapSock(sock);
+
     sock.ev.on('creds.update', saveCreds);
 
     sock.ev.on('group-participants.update', ({ id, participants, action }) => {
         if (action === 'add') {
-            try { require('./commands/group/chm').recordJoin(sock, id, participants); } catch {}
+            try { require('./commands/group/chm').recordJoin(safeSock, id, participants); } catch {}
         }
     });
 
@@ -156,8 +159,15 @@ async function startBot() {
                 : null;
             if (!prefixMatch && !directCmd) continue;
 
+            if (isDailyLimitReached() && !isOwner(senderPhone, msg.key.fromMe)) {
+                await safeSock.sendMessage(from, {
+                    text: '> 😴 *B O T   I S T I R A H A T*\n> ㅤ\n> _Bot sudah mencapai batas pesan harian untuk menjaga keamanan akun._\n> _Silakan coba lagi besok._\n> ㅤ\n> _*XezBOT*_'
+                }, { quoted: msg });
+                continue;
+            }
+
             await handleCommand({
-                sock,
+                sock: safeSock,
                 msg,
                 realMsg,
                 from,
