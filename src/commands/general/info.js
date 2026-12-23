@@ -1,24 +1,30 @@
-﻿const os = require('os');
-const { initBaileys } = require('../../lib/baileys');
+﻿'use strict';
+
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const { createRich } = require('../../lib/richTemplate');
 
 module.exports = {
     name: 'info',
-    description: 'Informasi tentang bot',
+    description: 'Informasi tentang bot & server',
     ownerOnly: true,
-    async execute({ sock, from, config, msg }) {
-        const fs = require('fs');
-        const path = require('path');
+    async execute({ sock, from, config, msg, args = [], usedPrefix = '.' }) {
+        const sub = (args[0] || '').toLowerCase();
+        if (['-h', '--help', 'help', '-?'].includes(sub)) {
+            return sock.sendMessage(from, {
+                text: `*[ INFO BOT & SERVER ]*\nMenampilkan status bot, uptime, dan resource server.\n\n• \`${usedPrefix}info\` — Lihat info bot & server (Owner Only)`
+            }, { quoted: msg });
+        }
+
         const uptimeFile = path.join(__dirname, '..', '..', 'temp', `uptime_${global.sessionName || 'bot'}.txt`);
-        const systemBootTime = Date.now() - (os.uptime() * 1000);
         let startTime = Date.now() - (process.uptime() * 1000);
-        
+
         if (fs.existsSync(uptimeFile)) {
             const saved = parseInt(fs.readFileSync(uptimeFile, 'utf8'), 10);
-            if (!isNaN(saved)) {
-                startTime = Math.min(startTime, saved);
-            }
+            if (!isNaN(saved)) startTime = Math.min(startTime, saved);
         }
-        try { fs.writeFileSync(uptimeFile, startTime.toString()); } catch (e) {}
+        try { fs.writeFileSync(uptimeFile, startTime.toString()); } catch {}
 
         const uptime = (Date.now() - startTime) / 1000;
         const hours = Math.floor(uptime / 3600);
@@ -29,52 +35,40 @@ module.exports = {
         const totalMem = os.totalmem();
         const freeMem = os.freemem();
 
-        const infoText = `*Bot Information*
+        const infoText = [
+            '### Bot Information',
+            `• *Nama:* ${config.botName}`,
+            '• *Status:* Online ✅',
+            `• *Uptime:* \`${hours}j ${minutes}m ${seconds}s\``,
+        ].join('\n');
 
-• *Nama:* ${config.botName}
-• *Status:* Online ✅
-• *Uptime:* \`${hours}j ${minutes}m ${seconds}s\``.trim();
+        const rows = [
+            ['Resource', 'Value'],
+            ['OS', `${os.platform()} ${os.arch()}`],
+            ['CPU', `${(os.cpus()[0]?.model || 'N/A').slice(0, 32)}`],
+            ['RAM', `${formatBytes(totalMem - freeMem)} / ${formatBytes(totalMem)}`],
+            ['Bot RAM', `${formatBytes(memUsage.heapUsed)}`],
+        ];
 
         try {
-            const baileysPro = await initBaileys();
-            const { generateTableContent } = baileysPro;
-
-            if (generateTableContent) {
-                const { message, messageId } = generateTableContent(
-                    '💻 SERVER INFORMATION',
-                    ['Resource', 'Value'],
-                    [
-                        ['OS', `${os.platform()} ${os.arch()}`],
-                        ['CPU', `${os.cpus()[0]?.model || 'N/A'}`],
-                        ['RAM', `${formatBytes(totalMem - freeMem)} / ${formatBytes(totalMem)}`],
-                        ['Bot RAM', `${formatBytes(memUsage.heapUsed)}`]
-                    ],
-                    msg,
-                    { 
-                        headerText: infoText,
-                        footer: `${config.botName}`
-                    }
-                );
-                await sock.relayMessage(from, message, { messageId });
-            } else {
-                // Fallback manual table
-                const table = `
-+------------+------------------------+
-| Resource   | Value                  |
-+------------+------------------------+
-| OS         | ${os.platform()} ${os.arch()} |
-| CPU        | ${os.cpus()[0]?.model.substring(0, 15)}... |
-| RAM        | ${formatBytes(totalMem - freeMem)} / ${formatBytes(totalMem)} |
-| Bot RAM    | ${formatBytes(memUsage.heapUsed)} |
-+------------+------------------------+`.trim();
-
-                const finalMsg = `${infoText}\n\n\`\`\`${table}\`\`\`\n\n✧ ───────────────────── ✧`;
-                await sock.sendMessage(from, { text: finalMsg }, { quoted: msg });
-            }
+            await createRich(sock, { title: `💻 ${config.botName}` })
+                .addText(infoText)
+                .addTable(rows)
+                .send(from);
         } catch (err) {
             console.error('[INFO] Error:', err);
-            // Fallback total jika error
-            await sock.sendMessage(from, { text: `${infoText}\n\n> \u200B\u200B❌ Gagal memuat tabel info server: ${err.message}` }, { quoted: msg });
+            const fallback = [
+                `*Bot Information*`,
+                `• *Nama:* ${config.botName}`,
+                `• *Status:* Online ✅`,
+                `• *Uptime:* \`${hours}j ${minutes}m ${seconds}s\``,
+                '',
+                '*Server Information*',
+                `• *OS:* ${os.platform()} ${os.arch()}`,
+                `• *RAM:* ${formatBytes(totalMem - freeMem)} / ${formatBytes(totalMem)}`,
+                `• *Bot RAM:* ${formatBytes(memUsage.heapUsed)}`,
+            ].join('\n');
+            await sock.sendMessage(from, { text: fallback }, { quoted: msg });
         }
     }
 };
@@ -86,4 +80,3 @@ function formatBytes(bytes) {
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 }
-
