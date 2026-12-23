@@ -1,8 +1,46 @@
-let sqlite3 = null;
-try {
-    sqlite3 = require('sqlite3').verbose();
-} catch (err) {
-    console.warn('[DB] sqlite3 native binding unavailable, using in-memory fallback:', err.message);
+function openDatabase(dbFile) {
+    try {
+        const sqlite3 = require('sqlite3').verbose();
+        return new sqlite3.Database(dbFile);
+    } catch (err) {
+        try {
+            const { DatabaseSync } = require('node:sqlite');
+            const raw = new DatabaseSync(dbFile);
+            console.log('[DB] Using built-in node:sqlite (sqlite3 native binding unavailable).');
+            const runWith = (fn, sql, params, cb) => {
+                if (typeof params === 'function') { cb = params; params = []; }
+                try {
+                    const res = fn(raw.prepare(sql), params || []);
+                    if (cb) cb.call(res?.ctx || {}, null, res?.val);
+                } catch (e) {
+                    if (cb) cb(e);
+                }
+            };
+            return {
+                serialize: (fn) => fn(),
+                run: (sql, p, cb) => runWith((st, a) => { const r = st.run(...a); return { ctx: { changes: r.changes, lastID: Number(r.lastInsertRowid || 0) } }; }, sql, p, cb),
+                get: (sql, p, cb) => runWith((st, a) => ({ val: st.get(...a) }), sql, p, cb),
+                all: (sql, p, cb) => runWith((st, a) => ({ val: st.all(...a) }), sql, p, cb),
+            };
+        } catch (err2) {
+            console.warn('[DB] SQLite unavailable, using in-memory fallback:', err.message);
+            return null;
+        }
+    }
+}
+const path = require('path');
+const fs = require('fs');
+
+// Ensure data directory exists
+const DATA_DIR = path.join(__dirname, '../../data');
+if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+const dbPath = path.join(DATA_DIR, 'messages.db');
+const db = openDatabase(dbPath);
+
+if (!db) {
     module.exports = {
         saveMessage: () => {},
         getMessage: async (id) => global.messageCache?.get?.(id) || null,
@@ -15,17 +53,6 @@ try {
     };
     return;
 }
-const path = require('path');
-const fs = require('fs');
-
-// Ensure data directory exists
-const DATA_DIR = path.join(__dirname, '../../data');
-if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-const dbPath = path.join(DATA_DIR, 'messages.db');
-const db = new sqlite3.Database(dbPath);
 
 db.serialize(() => {
     // Enable WAL (Write-Ahead Logging) & busy_timeout for multi-process concurrency
