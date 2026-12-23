@@ -9,8 +9,9 @@ const { AIRich, Button, ButtonV2, Carousel } = require('./MessageBuilder');
 const { sendButtons, sendList } = require('./interactive');
 const { A2UI, sendA2UI } = require('./a2ui');
 
-function createRich(sock, { footer = '', dynamic = false } = {}) {
+function createRich(sock, { footer = '', title = '', dynamic = true } = {}) {
     const rich = new AIRich(sock, { dynamic });
+    if (title) rich.setTitle(title);
     if (footer) rich.setFooter(footer);
     return rich;
 }
