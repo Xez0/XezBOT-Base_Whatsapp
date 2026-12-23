@@ -60,8 +60,9 @@ function extractText(realMsg) {
 }
 
 function ask(question) {
+    console.log(question);
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-    return new Promise(resolve => rl.question(question, ans => { rl.close(); resolve(ans.trim()); }));
+    return new Promise(resolve => rl.question('> ', ans => { rl.close(); resolve(ans.trim()); }));
 }
 
 async function startBot() {
@@ -83,9 +84,15 @@ async function startBot() {
     });
 
     if (!sock.authState.creds.registered) {
-        const mode = await ask('Login method? (1 = QR Code, 2 = Pairing Code): ');
-        if (mode === '2') {
-            const phone = (await ask('Masukkan nomor WA (contoh 628123456789): ')).replace(/\D/g, '');
+        const pairingArg = args.find(a => a.startsWith('--pairing='));
+        let phone = (pairingArg ? pairingArg.split('=')[1] : process.env.PAIRING_NUMBER || '').replace(/\D/g, '');
+        if (!phone) {
+            const mode = await ask('[AUTH] Login method? Ketik 1 (QR Code) atau 2 (Pairing Code):');
+            if (mode === '2') {
+                phone = (await ask('[AUTH] Masukkan nomor WA (contoh 628123456789):')).replace(/\D/g, '');
+            }
+        }
+        if (phone) {
             setTimeout(async () => {
                 try {
                     const code = await sock.requestPairingCode(phone);
