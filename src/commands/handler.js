@@ -3,6 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('../../config');
+const { getGroupStatus } = require('../lib/groupStatus');
+const { isGroupTrustAllowed } = require('../lib/groupTrust');
 
 const commands = new Map();
 const aliases = new Map();
@@ -60,21 +62,27 @@ async function handleCommand(ctx) {
     if (!cmd) return false;
 
     const owner = isOwner(senderPhone, msg.key?.fromMe);
-    if (global.selfMode && !owner) return false;
     if ((!global.botEnabled || global.mutedGroups?.has(from)) && cmdName !== 'on' && !owner) return false;
+
+    const isGroup = from.endsWith('@g.us');
+    const isTrusted = !owner && isGroup && getGroupStatus(from) === 'active'
+        && isGroupTrustAllowed(from, ctx.sender, cmdName, senderPhone);
+
+    // Default Owner Only: non-owner wajib di dalam grup yang sudah .acc DAN diizinkan lewat .gc
+    if (!owner && !isTrusted) return false;
 
     if (cmd.ownerOnly && !owner) {
         await sock.sendMessage(from, { text: 'Perintah ini hanya untuk Owner.' }, { quoted: msg });
         return true;
     }
 
-    if (cmd.groupOnly && !from.endsWith('@g.us')) {
+    if (cmd.groupOnly && !isGroup) {
         await sock.sendMessage(from, { text: 'Perintah ini hanya bisa digunakan di dalam grup.' }, { quoted: msg });
         return true;
     }
 
     try {
-        await cmd.execute({ ...ctx, isGroup: from.endsWith('@g.us'), args: parts, isOwner: owner, commands, config });
+        await cmd.execute({ ...ctx, isGroup, args: parts, isOwner: owner, commands, config });
     } catch (err) {
         console.error(`[CMD:${cmdName}]`, err);
         await sock.sendMessage(from, { text: `Terjadi kesalahan: ${err.message}` }, { quoted: msg }).catch(() => {});

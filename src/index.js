@@ -23,7 +23,6 @@ const sessionDir = sessionArg ? sessionArg.split('=')[1] : (process.env.SESSION_
 const privateMode = args.includes('--private');
 
 global.botEnabled = true;
-global.selfMode = !args.includes('--public');
 global.messageCache = global.messageCache || new Map();
 
 process.on('unhandledRejection', (err) => console.error('[UNHANDLED]', err));
@@ -122,7 +121,7 @@ async function startBot() {
             qrcode.generate(qr, { small: true });
         }
         if (connection === 'open') {
-            console.log(`[READY] ${config.botName} terhubung (${sessionDir})${global.selfMode ? ' [SELF MODE]' : ''}`);
+            console.log(`[READY] ${config.botName} terhubung (${sessionDir})${privateMode ? ' [PRIVATE MODE]' : ''}`);
         }
         if (connection === 'close') {
             const code = lastDisconnect?.error?.output?.statusCode;
@@ -149,7 +148,7 @@ async function startBot() {
             if (pnJid) saveLidMapping(sender, pnJid);
             const senderPhone = (pnJid || getPnForLid(sender) || sender).split('@')[0].split(':')[0].replace(/\D/g, '');
 
-            if (global.selfMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
+            if (privateMode && !isOwner(senderPhone, msg.key.fromMe)) continue;
 
             const realMsg = getRealMessage(msg.message);
             const text = extractText(realMsg).trim();
