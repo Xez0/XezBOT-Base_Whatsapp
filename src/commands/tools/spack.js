@@ -8,7 +8,7 @@ const { getMediaKeys } = require('@whiskeysockets/baileys/lib/Utils/messages-med
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const sharp = require('sharp');
+let sharp = null; try { sharp = require('sharp'); } catch {}
 
 // Dynamically register custom sticker-pack media types in Baileys defaults
 const defaults = require('@whiskeysockets/baileys');

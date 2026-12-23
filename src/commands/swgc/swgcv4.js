@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, execSync } = require('child_process');
-const sharp = require('sharp');
+let sharp = null; try { sharp = require('sharp'); } catch {}
 let yts = null; try { yts = require('yt-search'); } catch {}
 let createCanvas, loadImage, Path2D, GlobalFonts; try { ({ createCanvas, loadImage, Path2D, GlobalFonts } = require('@napi-rs/canvas')); } catch {}
 const {

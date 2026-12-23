@@ -2,7 +2,7 @@
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const sharp = require('sharp');
+let sharp = null; try { sharp = require('sharp'); } catch {}
 const pb = require('protobufjs/minimal');
 const {
     proto,

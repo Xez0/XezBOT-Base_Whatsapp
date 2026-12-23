@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const sharp = require('sharp');
+let sharp = null; try { sharp = require('sharp'); } catch {}
 const { ButtonV2 } = require('../../lib/MessageBuilder');
 
 const LOGO_PATH = path.join(__dirname, '../../assets/xezbot_logo.jpg');
@@ -11,6 +11,7 @@ let menuThumbPromise = null;
 async function getMenuThumbnail() {
     if (!fs.existsSync(LOGO_PATH)) return null;
     if (!menuThumbPromise) {
+        if (!sharp) return fs.readFileSync(LOGO_PATH);
         // 300x300 contain agar pas rasio locationMessage tanpa memotong logo
         menuThumbPromise = sharp(LOGO_PATH)
             .resize(300, 300, { fit: 'contain', background: { r: 11, g: 20, b: 26, alpha: 1 } })

@@ -1,4 +1,20 @@
-const sqlite3 = require('sqlite3').verbose();
+let sqlite3 = null;
+try {
+    sqlite3 = require('sqlite3').verbose();
+} catch (err) {
+    console.warn('[DB] sqlite3 native binding unavailable, using in-memory fallback:', err.message);
+    module.exports = {
+        saveMessage: () => {},
+        getMessage: async (id) => global.messageCache?.get?.(id) || null,
+        findMessageById: async (id) => global.messageCache?.get?.(id) || null,
+        findLatestMessageByParticipant: async () => null,
+        findAssociatedChildMessage: async () => null,
+        findAssociatedChildMessages: async () => [],
+        getMessageByRowId: async () => null,
+        getRecentMessages: async () => [],
+    };
+    return;
+}
 const path = require('path');
 const fs = require('fs');
 
