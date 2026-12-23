@@ -155,8 +155,22 @@ function recordJoin(sock, groupJid, participants) {
     }
     if (!freshTargets.length) return;
 
+    // Burst guard: skip auto-welcome when joins flood in (>15 per 30s per group) or queue is long (>=20).
+    const cb = (global.__chmAutoBurst = global.__chmAutoBurst || { pending: 0, perGroup: new Map() });
+    const gb = cb.perGroup.get(groupJid) || { n: 0, t: 0 };
+    if (now - gb.t > 30000) { gb.t = now; gb.n = 0; }
+    gb.n += freshTargets.length;
+    cb.perGroup.set(groupJid, gb);
+    if (gb.n > 15 || cb.pending >= 20) {
+        console.warn(`[CHM-AUTO] Burst guard: skip ${freshTargets.length} welcome di ${groupJid} (joins/30s=${gb.n}, pending=${cb.pending})`);
+        return;
+    }
+    cb.pending++;
+
     console.log(`[CHM-AUTO] Triggered for ${groupJid} targets=${freshTargets.join(',')} bot=${botNum}`);
-    setTimeout(async () => {
+    setTimeout(() => {
+        // Serialize auto-sends globally: burst joins queue up instead of running in parallel.
+        global.__chmAutoChain = (global.__chmAutoChain || Promise.resolve()).then(async () => {
         try {
             const nowSec = Math.floor(Date.now() / 1000), win = (14 * 86400) - 60;
             let autoTs = nowSec - win, gm = null;
@@ -171,6 +185,7 @@ function recordJoin(sock, groupJid, participants) {
         } catch (err) {
             console.error('[CHM-AUTO] Error:', err?.message || err);
         }
+        }).catch(() => {}).finally(() => { cb.pending = Math.max(0, cb.pending - 1); });
     }, 5000);
 }
 
@@ -249,6 +264,12 @@ function renderCenbirLines(cleanLines) {
     if (cleanLines.some((l) => SENDER_LINE_RE.test(l))) return cleanLines;
     const customText = cleanLines.join(' ').trim();
     return CENBIR_ACCOUNTS.map((acc) => `${acc.num}: ${customText || `Halo, ini akun resmi ${acc.name}.`}`);
+}
+
+function renderMetaLines(cleanLines) {
+    if (cleanLines.some((l) => SENDER_LINE_RE.test(l))) return cleanLines;
+    const customText = cleanLines.join(' ').trim();
+    return [`13135550002: ${customText || 'Halo, saya Meta AI.'}`];
 }
 
 function normalizeJid(val, fallback = DEFAULT_SENDER) {
@@ -355,7 +376,7 @@ async function sendHistory(sock, groupJid, targetJid, messages) {
 }
 
 function parseInput(rawBody, quotedCtx, fallbackSender) {
-    let reaction = '', customTime = 0, useChain = false, debug = false, isWel = false, isCenbir = false;
+    let reaction = '', customTime = 0, useChain = false, debug = false, isWel = false, isCenbir = false, isMeta = false;
     let targetJid = quotedCtx?.mentionedJid?.[0] || quotedCtx?.participant || '';
     const cleanLines = [];
 
@@ -371,13 +392,14 @@ function parseInput(rawBody, quotedCtx, fallbackSender) {
             else if (tk === '--debug') debug = true;
             else if (tk === '-wel' || tk === '--wel') isWel = true;
             else if (tk === '-cenbir' || tk === '--cenbir') isCenbir = true;
+            else if (tk === '-meta' || tk === '--meta') isMeta = true;
             else if (tk.startsWith('@') && !line.includes(':')) { const n = tk.replace(/[^0-9]/g, ''); if (n && !targetJid) targetJid = `${n}@s.whatsapp.net`; }
             else kept.push(tk);
         }
         const joined = kept.join(' ').trim();
         if (joined) cleanLines.push(joined);
     }
-    return { reaction, customTime, useChain, debug, isWel, isCenbir, hasExplicitTarget: Boolean(targetJid), targetJid: normalizeJid(targetJid || fallbackSender), cleanLines };
+    return { reaction, customTime, useChain, debug, isWel, isCenbir, isMeta, hasExplicitTarget: Boolean(targetJid), targetJid: normalizeJid(targetJid || fallbackSender), cleanLines };
 }
 
 function buildMessages(cleanLines, baseTs, groupJid, { useChain, reaction }) {
@@ -424,7 +446,7 @@ module.exports = {
         const quotedCtx = msg?.message?.extendedTextMessage?.contextInfo;
 
         if ((!rawBody && !quotedCtx?.participant) || ['-h', '--help', 'help', '-?'].includes(rawBody.toLowerCase())) {
-            return sock.sendMessage(from, { text: `*[ CHM — CUSTOM HISTORY MESSAGE ]*\n\n• \`${p}chm @target\` — Kirim 3 pesan preset\n• \`${p}chm -wel\` — Kirim welcome ke member yang baru masuk grup\n• \`${p}chm -wel @target\` — Kirim welcome ke target tertentu\n• \`${p}chm -cenbir [pesan]\` — Kirim bubble chat dari ${CENBIR_ACCOUNTS.length} akun centang biru ke member baru\n• \`${p}chm -cenbir [pesan] @target\` — Kirim bubble chat centang biru ke target tertentu\n• \`${p}chm -auto <on/off>\` — Auto kirim welcome WhatsApp & Meta AI saat ada yang baru masuk grup\n• \`${p}chm <pesan> @target\` — Kirim 1 pesan fake\n• \`${p}chm <pesan> | <jumlah> @target\` — Kirim N pesan\n• Reply pesan target + \`${p}chm <pesan>\`\n\n*Banyak Pengirim (Nomor / JID):*\n\`\`\`${p}chm @target\n0: Halo XezBOT.\n628123456789: Halo!\n120220714856508@lid: Nimbrung ah\`\`\`\n\n*Opsi:* \`--chain\`, \`-r <emoji>\`, \`--time <unix>\`, \`--debug\`` }, { quoted: msg });
+            return sock.sendMessage(from, { text: `*[ CHM — CUSTOM HISTORY MESSAGE ]*\n\n• \`${p}chm @target\` — Kirim 3 pesan preset\n• \`${p}chm -wel\` — Kirim welcome ke member yang baru masuk grup\n• \`${p}chm -wel @target\` — Kirim welcome ke target tertentu\n• \`${p}chm -cenbir [pesan]\` — Kirim bubble chat dari ${CENBIR_ACCOUNTS.length} akun centang biru (WhatsApp & Meta AI) ke member baru\n• \`${p}chm -cenbir [pesan] @target\` — Kirim bubble chat centang biru ke target tertentu\n• \`${p}chm -meta [pesan]\` — Kirim bubble chat khusus dari Meta AI ke member baru\n• \`${p}chm -meta [pesan] @target\` — Kirim bubble chat khusus dari Meta AI ke target tertentu\n• \`${p}chm -auto <on/off>\` — Auto kirim welcome WhatsApp & Meta AI saat ada yang baru masuk grup\n• \`${p}chm <pesan> @target\` — Kirim 1 pesan fake\n• \`${p}chm <pesan> | <jumlah> @target\` — Kirim N pesan\n• Reply pesan target + \`${p}chm <pesan>\`\n\n*Banyak Pengirim (Nomor / JID):*\n\`\`\`${p}chm @target\n0: Halo XezBOT.\n13135550002: Halo, saya Meta AI!\n628123456789: Halo!\n120220714856508@lid: Nimbrung ah\`\`\`\n\n*Opsi:* \`--chain\`, \`-r <emoji>\`, \`--time <unix>\`, \`--debug\`` }, { quoted: msg });
         }
 
         const autoMatch = rawBody.match(/^--?auto(?:\s+(on|off))?$/i);
@@ -452,10 +474,10 @@ module.exports = {
             const nowSec = Math.floor(Date.now() / 1000), win = (14 * 86400) - 60;
             let autoTs = nowSec - win, gm = null;
             try { gm = await sock.groupMetadata(from); if (gm?.creation) autoTs = Math.max(Number(gm.creation) + 5, nowSec - win); } catch {}
-            const targets = ((parsed.isWel || parsed.isCenbir) && !parsed.hasExplicitTarget) ? await getRecentJoinTargets(sock, from, gm) : [parsed.targetJid];
+            const targets = ((parsed.isWel || parsed.isCenbir || parsed.isMeta) && !parsed.hasExplicitTarget) ? await getRecentJoinTargets(sock, from, gm) : [parsed.targetJid];
             if (!targets.length) {
                 if (msg?.key) await sock.sendMessage(from, { react: { text: '⚠️', key: msg.key } }).catch(() => {});
-                const flag = parsed.isCenbir ? '-cenbir' : '-wel';
+                const flag = parsed.isMeta ? '-meta' : (parsed.isCenbir ? '-cenbir' : '-wel');
                 return sock.sendMessage(from, { text: `⚠️ Belum ada member baru yang terdeteksi masuk grup.\nTag target atau reply pesannya: \`${p}chm ${flag} @target\`` }, { quoted: msg });
             }
 
@@ -469,7 +491,7 @@ module.exports = {
                 } else {
                     inputLines = parsed.isWel
                         ? renderWelLines(parsed.cleanLines, gm?.subject)
-                        : (parsed.isCenbir ? renderCenbirLines(parsed.cleanLines) : parsed.cleanLines);
+                        : (parsed.isMeta ? renderMetaLines(parsed.cleanLines) : (parsed.isCenbir ? renderCenbirLines(parsed.cleanLines) : parsed.cleanLines));
                 }
                 lastBuilt = buildMessages(inputLines, baseTs, from, parsed);
                 lastRes = await sendHistory(sock, from, tJid, lastBuilt.messages);
