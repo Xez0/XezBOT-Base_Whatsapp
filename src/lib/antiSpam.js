@@ -15,6 +15,7 @@
  * - Burst detection
  */
 
+const crypto = require('crypto');
 const { delay } = require('@whiskeysockets/baileys');
 
 // ========================================
@@ -441,7 +442,6 @@ function wrapSock(sock) {
         // ---- FAKE ANDROID MESSAGE ID INJECTION ----
         // Bypass anti-bot stanza ID detection by generating an authentic-looking Android 32-char Hex ID
         if (!options.messageId) {
-            const crypto = require('crypto');
             options.messageId = '3E' + crypto.randomBytes(15).toString('hex').toUpperCase();
         }
 

@@ -66,9 +66,15 @@ function ask(question) {
     return new Promise(resolve => rl.question('> ', ans => { rl.close(); resolve(ans.trim()); }));
 }
 
+let cachedBaileysVersion = null;
+
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
-    const { version } = await fetchLatestBaileysVersion();
+    if (!cachedBaileysVersion) {
+        const fetched = await fetchLatestBaileysVersion().catch(() => null);
+        if (fetched?.version) cachedBaileysVersion = fetched.version;
+    }
+    const version = cachedBaileysVersion;
     const logger = pino({ level: 'silent' });
 
     const sock = makeWASocket({
